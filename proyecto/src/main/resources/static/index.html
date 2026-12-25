@@ -1,0 +1,82 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pruebas de colecciones</title>
+<style>
+*{box-sizing:border-box}body{background:#edf2f5;color:#142f46;margin:40px auto;padding:0 16px;max-width:840px;font:17px/1.45 Arial,sans-serif}
+button{background:#07596b;color:white;padding:12px 20px;border:0;border-radius:6px;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}article{background:white;border:1px solid #cddae1;border-left:6px solid #00806b;margin:12px 0;padding:12px 18px}
+b{color:#006251}code{display:block;font:17px/1.4 monospace;overflow-wrap:anywhere;margin-top:4px}small{color:#53667a}strong{float:right}h1{line-height:1.1}
+</style>
+<small>DESARROLLO DE SOFTWARE WEB II &nbsp; / &nbsp; API REST</small>
+<h1>Pruebas de colecciones</h1>
+<p>Se creará un álbum temporal de cinco espacios. Al terminar se borrará ese álbum y se conservará su auditoría. Usa una instancia de desarrollo sin escrituras simultáneas.</p>
+<button id="iniciar">Ejecutar pruebas</button> <span id="estado" role="status"></span>
+<main></main>
+<script>
+const boton=document.querySelector('button'), salida=document.querySelector('main'), estado=document.querySelector('#estado');
+async function ejecutar(){
+  boton.disabled=true;
+  salida.replaceChildren();
+  estado.textContent='Ejecutando…';
+  const actor='demo-'+Date.now();
+  async function prueba(titulo,metodo,ruta,codigo,cuerpo,verificar,resumen){
+    const headers={'X-Actor':actor};
+    const archivo=cuerpo instanceof FormData;
+    if(cuerpo && !archivo) headers['Content-Type']='application/json';
+    const r=await fetch('/api'+ruta,{method:metodo,headers,body:archivo?cuerpo:JSON.stringify(cuerpo)});
+    const datos=r.status===204?null:r.headers.get('content-type')?.startsWith('image/')?
+      new Uint8Array(await r.arrayBuffer()):await r.json();
+    const ok=r.status===codigo && verificar(datos);
+    const ficha=document.createElement('article');
+    function linea(tag,t){const el=document.createElement(tag);el.textContent=t;ficha.append(el)}
+    linea('strong','HTTP '+r.status+'  ·  '+(ok?'OK':'ERROR'));
+    linea('b',String(salida.children.length+1).padStart(2,'0')+'   '+titulo);
+    linea('code',metodo+' /api'+ruta);
+    linea('code',ok?resumen(datos):JSON.stringify(datos));
+    salida.append(ficha);
+    if(!ok)throw Error(titulo+' · se esperaba HTTP '+codigo);
+    return datos;
+  }
+  const base='/albumes', nombre='Chile '+actor.slice(5);
+  const album={nombre,imagen:'https://example.org/chile.png',lanzamiento:'2026-12-01',total:5};
+  const lamina={numero:1,nombre:'Cóndor',tipo:'Base',cantidad:1};
+  const id=d=>'id='+d.id+' · '+d.nombre;
+  const a=await prueba('Crear álbum','POST',base,201,album,d=>d.id&&d.nombre===nombre,id);
+  const url=base+'/'+a.id, l=url+'/laminas';
+  await prueba('Listar álbumes','GET',base,200,undefined,d=>d.some(x=>x.id===a.id),d=>'Álbum encontrado · id='+a.id+' · total de álbumes='+d.length);
+  await prueba('Consultar álbum','GET',url,200,undefined,d=>d.total===5&&d.id===a.id,d=>id(d)+' · espacios='+d.total);
+  await prueba('Editar portada y nombre','PUT',url,200,{...album,nombre:nombre+' Sur',imagen:'https://example.org/sur.png'},d=>d.nombre===nombre+' Sur'&&d.imagen.endsWith('sur.png'),id);
+  const b=await prueba('Agregar lámina','POST',l,201,lamina,d=>d.albumId===a.id&&d.repetidas===0&&d.id,id);
+  const item=l+'/'+b.id;
+  const dos={...lamina,numero:2,nombre:'Puma',cantidad:0}, tres={...lamina,numero:3,nombre:'Huemul',cantidad:2};
+  await prueba('Cargar lote','POST',l+'/lote',201,{laminas:[dos,tres]},d=>d.length===2&&d[1].numero===3,d=>d.map(id).join(' / '));
+  await prueba('Consultar lámina','GET',item,200,undefined,d=>d.numero===1&&d.nombre==='Cóndor',id);
+  await prueba('Cambiar cantidad','PUT',item,200,{...lamina,cantidad:4},d=>d.cantidad===4&&d.repetidas===3,d=>'copias='+d.cantidad+' · repetidas='+d.repetidas);
+  await prueba('Faltantes','GET',l+'/faltantes',200,undefined,d=>JSON.stringify(d)==='[2,4,5]',JSON.stringify);
+  await prueba('Repetidas','GET',l+'/repetidas',200,undefined,d=>d.length===2&&d[0].repetidas===3&&d[1].repetidas===1,d=>d.map(x=>x.nombre+' × '+x.repetidas).join(' / '));
+  const canvas=document.createElement('canvas');
+  canvas.width=80;canvas.height=80;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#07596b';ctx.fillRect(0,0,80,80);ctx.fillStyle='white';ctx.font='32px Arial';ctx.fillText('01',20,52);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve));
+  const original=new Uint8Array(await png.arrayBuffer());
+  const foto=new FormData();foto.append('archivo',png,'01.png');
+  await prueba('Adjuntar PNG','PUT',item+'/foto',200,foto,d=>d.huella?.length===64,d=>'SHA-256 · '+d.huella.slice(0,22)+'…');
+  await prueba('Recuperar PNG','GET',item+'/foto',200,undefined,d=>d.length===original.length&&d.every((x,i)=>x===original[i]),d=>d.length+' bytes idénticos al original');
+  const error=d=>d.detail||d.error;
+  await prueba('Cantidad negativa','POST',l,400,{...lamina,cantidad:-1},d=>d.campos.includes('cantidad'),d=>error(d)+' '+d.campos);
+  await prueba('Número fuera de rango','POST',l,422,{...lamina,numero:6},d=>!!d.detail,error);
+  await prueba('Reducir a dos espacios','PUT',url,409,{...album,total:2},d=>!!d.detail,error);
+  await prueba('Conflicto al final del lote','POST',l+'/lote',409,{laminas:[{...dos,numero:4},tres]},d=>!!d.detail,error);
+  await prueba('Listar y verificar reversión','GET',l,200,undefined,d=>d.map(x=>x.numero).join()==='1,2,3',d=>'Números persistidos · '+d.map(x=>x.numero).join(', '));
+  const falso=new FormData();falso.append('archivo',new Blob(['texto']),'error.png');
+  await prueba('Rechazar PNG falso','PUT',item+'/foto',415,falso,d=>!!d.detail,error);
+  const vacio=d=>d===null, sinDatos=()=> 'Sin cuerpo de respuesta';
+  await prueba('Eliminar lámina','DELETE',item,204,undefined,vacio,sinDatos);
+  await prueba('Eliminar álbum y fichas','DELETE',url,204,undefined,vacio,sinDatos);
+  await prueba('Verificar eliminación','GET',url,404,undefined,d=>!!d.detail,error);
+  const cambios=d=>d.filter(x=>x.actor===actor);
+  const edicion=d=>cambios(d).find(x=>x.accion==='EDITAR'&&x.entidad==='LAMINA');
+  await prueba('Auditoría transaccional','GET','/auditoria',200,undefined,d=>cambios(d).length===11&&JSON.parse(edicion(d).anterior).cantidad===1&&JSON.parse(edicion(d).posterior).cantidad===4,d=>cambios(d).length+' eventos · '+actor+' · cantidad 1 → 4');
+  estado.textContent=salida.children.length+' pruebas correctas';
+}
+boton.onclick=()=>ejecutar().catch(e=>estado.textContent='Error · '+e.message).finally(()=>boton.disabled=false);
+</script></html>
