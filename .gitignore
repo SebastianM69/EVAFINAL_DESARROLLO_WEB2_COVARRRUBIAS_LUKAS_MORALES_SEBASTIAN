@@ -1,0 +1,28 @@
+# Credenciales y configuraciones privadas
+.clave-local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Artefactos de compilacion
+target/
+*.class
+*.log
+
+# Entornos de desarrollo
+.idea/
+.vscode/
+*.iml
+
+# Archivos temporales
+~$*
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Archivos comprimidos
+*.zip
+*.rar
+*.7z
