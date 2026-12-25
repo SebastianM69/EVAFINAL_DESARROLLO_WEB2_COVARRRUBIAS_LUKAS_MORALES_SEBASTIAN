@@ -16,37 +16,72 @@ El sistema permite administrar álbumes, registrar láminas individualmente o po
 
 Flujo de arquitectura: cliente HTTP → controlador → servicio → repositorios JPA → MySQL. El servicio concentra las reglas de negocio y la auditoría transaccional.
 
-## 01 · Preparación
+## 01 · Preparación y ejecución manual
 
-Instale JDK 21 y Docker Desktop con contenedores Linux. Abra la carpeta que contiene pom.xml en IntelliJ IDEA o VS Code con soporte Java. Seleccione JDK 21 como SDK e importe el proyecto Maven. No necesita instalar Maven globalmente. La primera ejecución descarga imágenes y dependencias.
+Instale JDK 21 y Docker Desktop con contenedores Linux.
+Abra la carpeta proyecto en IntelliJ IDEA o VS Code.
+Seleccione JDK 21 e importe el proyecto Maven.
 
-En Windows PowerShell, desde esta carpeta, compruebe el entorno y arranque la aplicación.
+Compruebe las herramientas instaladas:
 
 ~~~powershell
 java -version
 javac -version
 docker version
 docker compose version
-.\Iniciar.ps1
 ~~~
 
-El script genera una clave aleatoria en .clave-local solo la primera vez, levanta MySQL en 127.0.0.1:3308, espera su disponibilidad, ejecuta las pruebas y arranca el JAR en 127.0.0.1:8080. Conserve el archivo privado junto al volumen de datos. No lo incluya en entregas. Los puertos deben estar libres.
+### Configuración de credenciales
 
-Si el sistema no permite ejecutar scripts, use los siguientes comandos en la misma consola. En una instalación existente utilice la contraseña original. Si ya existe el archivo de clave se usa automáticamente.
+Desde la carpeta proyecto, defina la contraseña de MySQL.
 
 ~~~powershell
-if (Test-Path .clave-local) {
-    $env:DB_PASSWORD = (Get-Content .clave-local -Raw).Trim()
-} else {
-    $env:DB_PASSWORD = [guid]::NewGuid().ToString('N')
-    $env:DB_PASSWORD | Set-Content .clave-local -Encoding Ascii
-}
+$env:DB_PASSWORD = Read-Host "Contraseña de MySQL"
+~~~
+
+En una instalación nueva, utilice una contraseña propia.
+En instalaciones existentes, utilice la contraseña original.
+
+Si dispone del archivo privado .clave-local, puede cargar
+la contraseña existente sin mostrarla:
+
+~~~powershell
+$env:DB_PASSWORD = (Get-Content .\.clave-local -Raw).Trim()
+~~~
+
+### Inicio de MySQL
+
+~~~powershell
 docker compose up -d --wait
+docker compose ps
+~~~
+
+Compruebe que el contenedor indique healthy.
+
+### Compilación y pruebas
+
+~~~powershell
 .\mvnw.cmd clean verify
+~~~
+
+Compruebe BUILD SUCCESS y las cinco pruebas correctas.
+
+### Inicio de Spring Boot
+
+~~~powershell
 java -jar target/colecciones-0.0.1-SNAPSHOT.jar
 ~~~
 
-Continúe solo con el servicio saludable y BUILD SUCCESS. En Linux o macOS defina DB_PASSWORD, use el mismo comando de Compose, ejecute ./mvnw clean verify y arranque el JAR. Para ejecutar desde el IDE, configure DB_PASSWORD en la ejecución de ColeccionesApplication.
+La aplicación estará disponible en http://127.0.0.1:8080/.
+
+También puede ejecutar ColeccionesApplication desde el IDE,
+configurando DB_PASSWORD en las variables de entorno.
+
+En Linux o macOS utilice ./mvnw clean verify en lugar
+de mvnw.cmd.
+
+No se requieren scripts PowerShell personalizados.
+Las credenciales no deben publicarse en el repositorio.
 
 ## 02 · Verificación
 
@@ -77,7 +112,7 @@ Los tiempos corresponden a una ejecución local y no constituyen una prueba de r
 
 ## 03 · Cierre
 
-Detenga Java con Ctrl+C y ejecute docker compose stop en la misma sesión. Para volver a iniciar use Iniciar.ps1. Si cambia la contraseña del archivo tras inicializar el volumen, MySQL seguirá esperando la original. Ante errores revise docker compose ps y la disponibilidad de los puertos antes de alterar datos.
+Detenga Java con Ctrl+C y ejecute docker compose stop en la misma sesión. Para volver a iniciar repita el procedimiento manual de la sección 01. Si cambia la contraseña del archivo tras inicializar el volumen, MySQL seguirá esperando la original. Ante errores revise docker compose ps y la disponibilidad de los puertos antes de alterar datos.
 
 ## 04 · Estructura y límites
 

@@ -1,4 +1,4 @@
-﻿# Matriz de verificación del examen
+# Matriz de verificación del examen
 
 ## 1. Indicadores de evaluación
 
@@ -59,7 +59,7 @@ Los tiempos de respuesta no constituyen pruebas de rendimiento.
 1. Clonar el repositorio o extraer el paquete de entrega.
 2. Abrir la carpeta proyecto en el IDE con JDK 21.
 3. Iniciar Docker Desktop.
-4. Ejecutar Iniciar.ps1 según README.md.
+4. Configurar DB_PASSWORD, iniciar MySQL con Docker Compose, compilar con Maven Wrapper e iniciar Spring Boot según README.md.
 5. Comprobar la disponibilidad de MySQL y el resultado de JUnit.
 6. Abrir http://127.0.0.1:8080/ y ejecutar las pruebas funcionales.
 7. Importar la colección Postman y configurar la fotografía de prueba.

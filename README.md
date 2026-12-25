@@ -1,4 +1,4 @@
-﻿# Sistema de Gestión de Colecciones
+# Sistema de Gestión de Colecciones
 
 ## Desarrollo de Software Web II - Examen Transversal
 
@@ -66,7 +66,10 @@ git clone https://github.com/SebastianM69/EVAFINAL_DESARROLLO_WEB2_COVARRRUBIAS_
 
 cd EVAFINAL_DESARROLLO_WEB2_COVARRRUBIAS_LUKAS_MORALES_SEBASTIAN/proyecto
 
-.\Iniciar.ps1
+$env:DB_PASSWORD = Read-Host "Contraseña de MySQL"
+docker compose up -d --wait
+.\mvnw.cmd clean verify
+java -jar target/colecciones-0.0.1-SNAPSHOT.jar
 ```
 
 Una vez iniciada la aplicación:
