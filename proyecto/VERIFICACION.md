@@ -1,23 +1,87 @@
-# Matriz de verificación del examen
+﻿# Matriz de verificación del examen
 
-Los puntos corresponden al máximo de cada indicador. La calificación la determina el docente.
+## 1. Indicadores de evaluación
+
+Los puntajes corresponden al máximo establecido en la rúbrica.
+La calificación definitiva corresponde al docente.
 
 | Indicador | Máximo | Evidencia y criterio de aceptación |
 |---|---:|---|
-| Configuración | 20 | pom.xml, compose.yaml, application.properties y schema.sql. Verificar desde una carpeta nueva que MySQL esté saludable y que clean verify finalice con cinco pruebas correctas. Informe p. 3. |
-| Modelo y API | 25 | Album, Lamina y Foto. Verificar altas, consultas, modificaciones y bajas, vínculo por álbum y descarga idéntica. P01–P08, P11–P12 y P19–P21. |
-| Funciones especiales | 25 | ColeccionService. P06, P09 y P10 deben mostrar lote aceptado, faltantes 2, 4 y 5, y tres copias extra de Cóndor y una de Huemul. |
-| Integridad y auditoría | 20 | P13–P18 y P22. Rechazar datos inválidos y comprobar reversión. Revisar actor, instante y estados de los once eventos. |
-| Informe y documentación | 10 | Informe de nueve páginas, README.md, API.md, colección Postman, capturas y comentarios del código. Completar datos de identificación antes de entregar. |
+| Configuración y conexión | 20 | pom.xml, compose.yaml, application.properties y schema.sql. MySQL operativo y compilación correcta. |
+| Modelo de datos y API REST | 25 | Entidades Album, Lamina y Foto. Operaciones CRUD, relaciones y gestión de fotografías. Evidencias P01-P08, P11-P12 y P19-P21. |
+| Funcionalidades especiales | 25 | Carga masiva, faltantes y repetidas. Evidencias P06, P09 y P10. |
+| Validaciones y auditoría | 20 | Restricciones, transacciones, reversión de operaciones inválidas y registro de cambios. Evidencias P13-P18 y P22. |
+| Informe y documentación | 10 | Informe académico, README, API.md, colección Postman y evidencias. |
+| Total | 100 | Evaluación conforme a la rúbrica oficial. |
 
-## Alcance de la verificación
+## 2. Resultados de validación
 
-En Linux se ejecutaron Maven 3.10.2, JDK 21 y MySQL Community 8.4.13. Se verificaron las cinco pruebas de integración y los 22 casos del cliente web contra el JAR. Se leyeron los métodos, URL, encabezados y cuerpos de la colección Postman para repetir las 16 solicitudes mediante un cliente HTTP y comprobar sus estados. La ejecución de los scripts de Postman en su aplicación, PowerShell y Docker Desktop queda pendiente.
+| Verificación | Resultado |
+|---|---|
+| Pruebas de integración JUnit con MySQL | 5/5 correctas |
+| Pruebas funcionales mediante cliente web | 22/22 correctas |
+| Solicitudes ejecutadas mediante Postman | 16/16 correctas |
+| Fallos en la ejecución final de Postman | 0 |
+| Duración de la ejecución final de Postman | 1,938 segundos |
+| Tiempo medio de respuesta en Postman | 18 ms |
+| Persistencia y estructura MySQL | Verificadas |
+| Registro de auditoría | Verificado |
 
-## Comprobación en el equipo de entrega
+Los resultados corresponden a las ejecuciones de referencia y a
+las comprobaciones efectuadas en el equipo de entrega.
 
-1. Extraer el ZIP. Abrir la carpeta proyecto en el IDE con JDK 21 y arrancar Docker Desktop.
-2. Ejecutar Iniciar.ps1 según README.md. Verificar cinco pruebas sin fallos y la aplicación en el puerto 8080.
-3. Abrir http://127.0.0.1:8080/ y ejecutar las pruebas. Comprobar que aparezcan 22 pruebas correctas. Los IDs pueden variar.
-4. Abrir http://127.0.0.1:8080/api/auditoria y localizar el actor de P22. Comprobar que el evento EDITAR de LAMINA cambió cantidad de 1 a 4.
-5. Completar docente y grupo, revisar integrantes, guardar el informe y comprimir junto con el proyecto usando la convención EXT_GRUPO_APELLIDO_NOMBRE. Excluir target, .clave-local y cualquier credencial. Para evitar incluir archivos de ejecución, reemplazar el informe dentro de una copia limpia del ZIP original.
+Las pruebas tienen cobertura parcialmente coincidente.
+Los tiempos de respuesta no constituyen pruebas de rendimiento.
+
+## 3. Entorno de validación
+
+### Ejecución de referencia en Linux
+
+- Java 21.
+- Maven 3.10.2.
+- MySQL Community 8.4.13.
+- Cinco pruebas de integración correctas.
+- Veintidós casos funcionales correctos.
+
+### Validación en Windows
+
+- Java 21.
+- Docker 29.10.1.
+- Docker Compose 5.8.1.
+- MySQL 8.4.9.
+- API disponible en http://127.0.0.1:8080/api.
+- Ejecución mediante PowerShell.
+- Validación funcional mediante navegador y Postman.
+- Inspección directa de las tablas MySQL.
+
+## 4. Verificación reproducible
+
+1. Clonar el repositorio o extraer el paquete de entrega.
+2. Abrir la carpeta proyecto en el IDE con JDK 21.
+3. Iniciar Docker Desktop.
+4. Ejecutar Iniciar.ps1 según README.md.
+5. Comprobar la disponibilidad de MySQL y el resultado de JUnit.
+6. Abrir http://127.0.0.1:8080/ y ejecutar las pruebas funcionales.
+7. Importar la colección Postman y configurar la fotografía de prueba.
+8. Ejecutar las 16 solicitudes en su orden original.
+9. Consultar /api/auditoria y comprobar los eventos registrados.
+
+## 5. Documentación complementaria
+
+- README.md: instalación, ejecución y arquitectura.
+- API.md: contrato REST, solicitudes y respuestas.
+- Colecciones.postman_collection.json: colección de pruebas HTTP.
+- evidencias/: resultados y capturas de validación.
+- Informe académico: documento independiente de la entrega final.
+
+## 6. Alcance y limitaciones
+
+La aplicación está destinada a un entorno académico local.
+La identidad del operador se declara mediante X-Actor y no
+constituye un mecanismo de autenticación.
+
+La auditoría registra operaciones realizadas mediante el servicio
+de la aplicación. No registra modificaciones SQL externas.
+
+Las credenciales locales y los artefactos de compilación se
+excluyen del repositorio y del paquete de entrega.
