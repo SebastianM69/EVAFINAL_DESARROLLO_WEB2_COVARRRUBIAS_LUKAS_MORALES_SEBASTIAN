@@ -1,0 +1,458 @@
+{
+  "info": {
+    "name": "Colecciones IPSS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080/api"
+    },
+    {
+      "key": "album",
+      "value": ""
+    },
+    {
+      "key": "lamina",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Crear álbum",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/albumes",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Chile natural\",\n  \"imagen\": \"https://example.org/chile.png\",\n  \"lanzamiento\": \"2026-12-01\",\n  \"total\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.collectionVariables.set('album',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Listar álbumes",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Ver álbum",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Editar álbum",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/albumes/{{album}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Chile sur\",\n  \"imagen\": \"https://example.org/chile.png\",\n  \"lanzamiento\": \"2026-12-01\",\n  \"total\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Crear lámina",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/albumes/{{album}}/laminas",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Cóndor\",\n  \"tipo\": \"Base\",\n  \"cantidad\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.collectionVariables.set('lamina',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Carga masiva",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/albumes/{{album}}/laminas/lote",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"laminas\": [\n    {\n      \"numero\": 2,\n      \"nombre\": \"Puma\",\n      \"tipo\": \"Base\",\n      \"cantidad\": 0\n    },\n    {\n      \"numero\": 3,\n      \"nombre\": \"Huemul\",\n      \"tipo\": \"Base\",\n      \"cantidad\": 2\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Listar láminas",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}/laminas",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Consultar lámina",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}/laminas/{{lamina}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Editar lámina",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/albumes/{{album}}/laminas/{{lamina}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Cóndor\",\n  \"tipo\": \"Base\",\n  \"cantidad\": 4\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Faltantes",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}/laminas/faltantes",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Repetidas",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}/laminas/repetidas",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Adjuntar o sustituir foto",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/albumes/{{album}}/laminas/{{lamina}}/foto",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivo",
+              "type": "file",
+              "src": null
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Descargar foto",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/albumes/{{album}}/laminas/{{lamina}}/foto",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Borrar lámina",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/albumes/{{album}}/laminas/{{lamina}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Borrar álbum",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/albumes/{{album}}",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Historial",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/auditoria",
+        "header": [
+          {
+            "key": "X-Actor",
+            "value": "seba"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
